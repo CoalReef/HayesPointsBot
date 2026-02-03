@@ -55,13 +55,13 @@ client.on('messageCreate', async (message) => {
         const points = await getPoints(key);
 
         if (!points) {
-            message.reply(`No points found for **${key}**.`);
+            message.reply(`We dont have an entry for your points yet. Join our membership program to gain points and redeem rewards!`);
         } else {
-            message.reply(`**${key}** has **${points} points**.`);
+            message.reply(`You currently have **${points} points**.`);
         }
     } catch (err) {
         console.error(err);
-        message.reply('Error reading Google Sheet.');
+        message.reply('Error reading data. Please contact staff.');
     }
 });
 
