@@ -1,0 +1,68 @@
+import dotenv from 'dotenv'
+dotenv.config()
+
+import { Client, GatewayIntentBits } from 'discord.js';
+import { google } from 'googleapis';
+
+const client = new Client({
+    intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent,
+    ],
+});
+
+// Google Sheets (PUBLIC sheet)
+const sheets = google.sheets({
+    version: 'v4',
+    auth: process.env.GOOGLE_API_KEY,
+});
+const SHEET_ID = process.env.SHEET_ID;
+const RANGE = 'A:B'; // Column A = key, Column B = value
+
+async function getPoints(key) {
+    const res = await sheets.spreadsheets.values.get({
+        spreadsheetId: SHEET_ID,
+        range: RANGE,
+    });
+
+    const rows = res.data.values;
+    if (!rows) return null;
+
+    for (const row of rows) {
+        if (!row[0] || !row[1]) continue;
+
+        if (row[0].toLowerCase() === key.toLowerCase()) {
+            return row[1];
+        }
+    }
+
+    return null;
+}
+
+client.on('messageCreate', async (message) => {
+    if (message.author.bot) return;
+    if (!message.content.startsWith('.points')) return;
+
+    const args = message.content.trim().split(/\s+/);
+    const key = args[1];
+
+    if (!key) {
+        return message.reply('Usage: `.points <name>`');
+    }
+
+    try {
+        const points = await getPoints(key);
+
+        if (!points) {
+            message.reply(`No points found for **${key}**.`);
+        } else {
+            message.reply(`**${key}** has **${points} points**.`);
+        }
+    } catch (err) {
+        console.error(err);
+        message.reply('Error reading Google Sheet.');
+    }
+});
+
+client.login(process.env.DISCORD_TOKEN);
