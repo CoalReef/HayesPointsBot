@@ -18,7 +18,7 @@ const sheets = google.sheets({
     auth: process.env.GOOGLE_API_KEY,
 });
 const SHEET_ID = process.env.SHEET_ID;
-const RANGE = 'A:B'; // Column A = key, Column B = value
+const RANGE = 'B:A'; // Column A = key, Column B = value
 
 async function getPoints(key) {
     const res = await sheets.spreadsheets.values.get({
